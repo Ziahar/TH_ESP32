@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Ґрунт + Клімат – Живі графіки</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    body {background:#111; color:#0f0; font-family:Arial; text-align:center; margin:0; padding:20px;}
+    h1 {font-size:3em; margin:20px;}
+    .chart {width:95%; height:320px; margin:20px auto; background:#000; border:2px solid #0f0; border-radius:10px;}
+  </style>
+</head>
+<body>
+  <h1>Моніторинг ґрунту та клімату</h1>
+  <div id="temp" class="chart"></div>
+  <div id="hum" class="chart"></div>
+  <div id="soil" class="chart"></div>
+
+<script>
+// ←←←←← ОДНЕ ТІЛЬКИ ЦЕ ЗМІНЮЄШ НА СВІЙ БЕЗКОШТОВНИЙ БІН ←←←←←
+const BIN_URL = "https://eo6r9zgn5e3b7e8.m.pipedream.net";  
+// ↑↑↑↑↑ Скопіюй свою адресу з https://webhook.site або https://pipedream.com
+
+const tempDiv = document.getElementById('temp');
+const humDiv  = document.getElementById('hum');
+const soilDiv = document.getElementById('soil');
+
+Plotly.newPlot(tempDiv, [{y:[], name:'Температура °C', line:{color:'#ff4444'}}], {title:'Температура', paper_bgcolor:'#000', plot_bgcolor:'#000', font:{color:'#0f0'}});
+Plotly.newPlot(humDiv,  [{y:[], name:'Вологість повітря %', line:{color:'#44aaff'}}], {title:'Вологість повітря', paper_bgcolor:'#000', plot_bgcolor:'#000', font:{color:'#0f0'}});
+Plotly.newPlot(soilDiv, [{y:[], name:'Вологість ґрунту', line:{color:'#ffaa00'}}], {title:'Вологість ґрунту (0–4095)', paper_bgcolor:'#000', plot_bgcolor:'#000', font:{color:'#0f0'}});
+
+setInterval(async () => {
+  try {
+    const r = await fetch(BIN_URL);
+    const logs = await r.json();
+    if (!Array.isArray(logs)) return;
+
+    const times = logs.map(l => new Date(l.createdAt || Date.now()).toLocaleTimeString());
+    const tempData = logs.map(l => l.temp).filter(x => x != null);
+    const humData  = logs.map(l => l.hum).filter(x => x != null);
+    const soilData = logs.map(l => l.soil).filter(x => x != null);
+
+    Plotly.react(tempDiv, [{x:times, y:tempData}], Plotly.dfltConfig);
+    Plotly.react(humDiv,  [{x:times, y:humData}],  Plotly.dfltConfig);
+    Plotly.react(soilDiv, [{x:times, y:soilData}], Plotly.dfltConfig);
+  } catch(e) { console.log(e); }
+}, 7000);
+</script>
+</body>
+</html>
